@@ -26,3 +26,10 @@ Withdraw money
 Track performance
 🌊 COMPLETE SYSTEM FLOW
 I will explain it step-by-step like a real product.
+
+This to clarify or ADD:
+1. How users can choose what fund manager/Investor to choose?
+>> We can have a list of fund managers/investors on the frontend and users can choose from there likes the investors wo have good scores can be choosen by users as investor for them, investor scores can be calculated as how much amount they have traded and also with the performance score they gained.
+
+
+2. 
