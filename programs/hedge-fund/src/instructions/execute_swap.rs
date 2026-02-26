@@ -52,9 +52,15 @@ pub fn handler(
 
     let swap_instruction = build_jupiter_swap_instruction(&ctx, swap_data)?;
 
-    let fund_key = fund.key();
-    let vault_bump = fund.vault_bump;
-    let seeds = &[b"vault" as &[u8], fund_key.as_ref(), &[vault_bump]];
+    let fund_manager = ctx.accounts.fund_manager.key();
+    let fund_name_bytes = fund.name.as_bytes().to_vec();
+    let fund_bump = fund.bump;
+    let seeds = &[
+        b"fund" as &[u8],
+        fund_manager.as_ref(),
+        fund_name_bytes.as_ref(),
+        &[fund_bump],
+    ];
     let signer = &[&seeds[..]];
 
     invoke_signed(

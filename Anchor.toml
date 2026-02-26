@@ -7,13 +7,19 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-hedge_fund = "EVt7fqfahkpCDPVjgHK3A3AGJn61ghLNdZ36VCTwwSe5"
+hedge_fund = "3YsDwRCoX2wFpou2c2dwdfN9xH1SJfBvtfP9onSe3SuT"
+
+[programs.devnet]
+hedge_fund = "3YsDwRCoX2wFpou2c2dwdfN9xH1SJfBvtfP9onSe3SuT"
+
+[programs.testnet]
+hedge_fund = "3YsDwRCoX2wFpou2c2dwdfN9xH1SJfBvtfP9onSe3SuT"
 
 [registry]
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "localnet"
+cluster = "testnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]

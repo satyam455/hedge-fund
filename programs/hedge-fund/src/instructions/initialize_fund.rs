@@ -18,7 +18,7 @@ pub struct InitializeFund<'info> {
         init,
         payer = manager,
         token::mint = base_mint,
-        token::authority = fund_vault,
+        token::authority = fund,
         seeds = [b"vault", fund.key().as_ref()],
         bump
     )]

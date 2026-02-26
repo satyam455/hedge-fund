@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hedge Fund — Solana DeFi Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ══════════════════════════════════════════
+       DESIGN TOKENS & RESET
+    ══════════════════════════════════════════ */
+    :root {
+      --bg: #090e1a;
+      --surface: #0f1829;
+      --card: #141f35;
+      --border: #1e3057;
+      --accent: #4f8ef7;
+      --accent2: #a259ff;
+      --green: #00e5a0;
+      --red: #ff4c6a;
+      --yellow: #ffd166;
+      --text: #e6edf8;
+      --muted: #7b91b5;
+      --glow: rgba(79, 142, 247, 0.18);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════════
+       ANIMATED GRID BACKGROUND
+    ══════════════════════════════════════════ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 50px 50px;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ══════════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════════ */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 64px;
+      background: rgba(9, 14, 26, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .network-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-family: inherit;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .network-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .phantom-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 9px;
+      background: rgba(79, 142, 247, 0.1);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .phantom-btn:hover {
+      background: rgba(79, 142, 247, 0.22);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-logo .logo-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+
+    .nav-badge {
+      padding: 3px 10px;
+      background: rgba(79, 142, 247, 0.12);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.red {
+      background: var(--red);
+      animation: none;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(0, 229, 160, 0.4);
+      }
+
+      50% {
+        opacity: 0.7;
+        box-shadow: 0 0 0 6px rgba(0, 229, 160, 0);
+      }
+    }
+
+    /* ══════════════════════════════════════════
+       LAYOUT
+    ══════════════════════════════════════════ */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* ══════════════════════════════════════════
+       HERO STATS ROW
+    ══════════════════════════════════════════ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 500px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem 1.4rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px var(--glow);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ══════════════════════════════════════════
+       TABS
+    ══════════════════════════════════════════ */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 9px 16px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(79, 142, 247, 0.35);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ══════════════════════════════════════════
+       CARDS
+    ══════════════════════════════════════════ */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title span.icon {
+      width: 26px;
+      height: 26px;
+      background: rgba(79, 142, 247, 0.12);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+
+    /* ══════════════════════════════════════════
+       FORM ELEMENTS
+    ══════════════════════════════════════════ */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+
+    input,
+    textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.15);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--muted);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+      font-family: monospace;
+      font-size: 0.8rem;
+    }
+
+    /* ══════════════════════════════════════════
+       BUTTONS
+    ══════════════════════════════════════════ */
+    .btn {
+      padding: 11px 22px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(79, 142, 247, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(79, 142, 247, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(79, 142, 247, 0.1);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(79, 142, 247, 0.2);
+    }
+
+    .btn-danger {
+      background: rgba(255, 76, 106, 0.1);
+      color: var(--red);
+      border: 1px solid var(--red);
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 76, 106, 0.2);
+    }
+
+    .btn-success {
+      background: rgba(0, 229, 160, 0.1);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .btn-success:hover {
+      background: rgba(0, 229, 160, 0.2);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    /* ══════════════════════════════════════════
+       RESPONSE / OUTPUT
+    ══════════════════════════════════════════ */
+    .response-box {
+      margin-top: 1.2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--green);
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 250px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .response-box.error {
+      color: var(--red);
+    }
+
+    .response-box.visible {
+      display: block;
+    }
+
+    /* ══════════════════════════════════════════
+       ADDRESS DISPLAY
+    ══════════════════════════════════════════ */
+    .address-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(79, 142, 247, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .address-chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* ══════════════════════════════════════════
+       BADGE TAGS
+    ══════════════════════════════════════════ */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .badge-green {
+      background: rgba(0, 229, 160, 0.12);
+      color: var(--green);
+    }
+
+    .badge-red {
+      background: rgba(255, 76, 106, 0.12);
+      color: var(--red);
+    }
+
+    .badge-blue {
+      background: rgba(79, 142, 247, 0.12);
+      color: var(--accent);
+    }
+
+    /* ══════════════════════════════════════════
+       TABLE
+    ══════════════════════════════════════════ */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(30, 48, 87, 0.4);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover td {
+      background: rgba(79, 142, 247, 0.04);
+    }
+
+    /* ══════════════════════════════════════════
+       INFO ROWS (field: value)
+    ══════════════════════════════════════════ */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(30, 48, 87, 0.4);
+      font-size: 0.85rem;
+      gap: 12px;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-key {
+      color: var(--muted);
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .info-val {
+      font-weight: 500;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    /* ══════════════════════════════════════════
+       DIVIDER
+    ══════════════════════════════════════════ */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.2rem 0;
+    }
+
+    /* ══════════════════════════════════════════
+       LOADING SPINNER
+    ══════════════════════════════════════════ */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ──────────────────────── NAV ──────────────────────────── -->
+  <nav>
+    <div class="nav-logo">
+      <div class="logo-icon">⬡</div>
+      <span>HedgeFund</span>
+      <span class="nav-badge">SOLANA</span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-status">
+        <div class="status-dot" id="connDot"></div>
+        <span id="connText">Connecting…</span>
+      </div>
+      <select class="network-select" id="networkSel" onchange="switchNetwork()">
+        <option value="devnet">Devnet</option>
+        <option value="testnet">Testnet</option>
+        <option value="mainnet">Mainnet</option>
+      </select>
+      <button class="phantom-btn" id="phantomBtn" onclick="connectPhantom()">Connect Phantom</button>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- ─── STATS ROW ─────────────────────────────────────── -->
+    <div class="stats-grid" style="margin-top:1.5rem">
+      <div class="stat-card">
+        <div class="stat-label">Program ID</div>
+        <div class="stat-value" style="font-size:0.85rem; -webkit-text-fill-color:var(--accent)">EVt7fq…wSe5</div>
+        <div class="stat-sub">Localnet</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Current Slot</div>
+        <div class="stat-value" id="statSlot">—</div>
+        <div class="stat-sub">Latest confirmed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Solana Version</div>
+        <div class="stat-value" id="statVersion" style="font-size:1rem">—</div>
+        <div class="stat-sub">Validator runtime</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">SOL Balance</div>
+        <div class="stat-value" id="statBalance">—</div>
+        <div class="stat-sub" id="statBalanceAddr">Enter wallet below</div>
+      </div>
+    </div>
+
+    <!-- ─── TABS ──────────────────────────────────────────── -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('explorer')" id="tab-explorer">🔍 Explorer</button>
+      <button class="tab-btn" onclick="switchTab('initialize')" id="tab-initialize">🏦 Create Fund</button>
+      <button class="tab-btn" onclick="switchTab('deposit')" id="tab-deposit">💰 Deposit</button>
+      <button class="tab-btn" onclick="switchTab('withdraw')" id="tab-withdraw">📤 Withdraw</button>
+      <button class="tab-btn" onclick="switchTab('manager')" id="tab-manager">⚙️ Manager</button>
+      <button class="tab-btn" onclick="switchTab('wallet')" id="tab-wallet">👛 Wallet</button>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+       TAB: EXPLORER
+  ══════════════════════════════════════════════════════ -->
+    <div class="tab-panel active" id="panel-explorer">
+      <div class="card">
+        <div class="card-title"><span class="icon">🔍</span> Look Up Fund Account</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Fund Address (direct)</label>
+            <input id="exFundAddr" placeholder="Fund PDA address…" />
+          </div>
+          <div class="form-group">
+            <label>— OR — Manager Pubkey</label>
+            <input id="exManager" placeholder="Manager public key…" />
+          </div>
+          <div class="form-group">
+            <label>Fund Name (if using manager lookup)</label>
+            <input id="exFundName" placeholder="e.g. Alpha Fund" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="fetchFund()">Fetch Fund</button>
+          <button class="btn btn-secondary" onclick="derivePDA()">Derive PDA Only</button>
+        </div>
+        <div class="response-box" id="explorerRes"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">👤</span> Look Up Investor Position</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Investor Pubkey</label>
+            <input id="posInvestor" placeholder="Investor wallet address…" />
+          </div>
+          <div class="form-group">
+            <label>Fund Address</label>
+            <input id="posFund" placeholder="Fund PDA address…" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="fetchPosition()">Fetch Position</button>
+          <button class="btn btn-secondary" onclick="derivePositionPDA()">Derive Position PDA</button>
+        </div>
+        <div class="response-box" id="positionRes"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+       TAB: INITIALIZE FUND
+  ══════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="panel-initialize">
+      <div class="card">
+        <div class="card-title"><span class="icon">🏦</span> Initialize New Hedge Fund</div>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1.2rem">
+          Creates a new on-chain fund with a PDA-controlled vault. Only you (the manager) can execute swaps and collect
+          fees.
+        </p>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Fund Name (max 50 chars)</label>
+            <input id="initName" placeholder="e.g. Alpha Growth Fund" maxlength="50" />
+          </div>
+          <div class="form-group">
+            <label>Manager Pubkey</label>
+            <input id="initManager" placeholder="Your wallet address" />
+          </div>
+          <div class="form-group">
+            <label>Base Mint Address (token accepted)</label>
+            <input id="initMint" placeholder="e.g. USDC mint address" />
+          </div>
+          <div class="form-group">
+            <label>Management Fee (bps, max 1000 = 10%)</label>
+            <input id="initMgmtFee" type="number" placeholder="200" min="0" max="1000" />
+          </div>
+          <div class="form-group">
+            <label>Performance Fee (bps, max 3000 = 30%)</label>
+            <input id="initPerfFee" type="number" placeholder="2000" min="0" max="3000" />
+          </div>
+          <div class="form-group">
+            <label>Minimum Deposit (in token base units)</label>
+            <input id="initMinDeposit" type="number" placeholder="1000000" />
+          </div>
+          <div class="form-group">
+            <label>Maximum Investors</label>
+            <input id="initMaxInvestors" type="number" placeholder="100" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="buildInitializeFund()">Build Transaction</button>
+        </div>
+        <div class="response-box" id="initRes"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">ℹ️</span> Fund Parameters Guide</div>
+        <div class="info-row"><span class="info-key">Management Fee</span><span class="info-val">Annual fee charged on
+            TVL (max 10%)</span></div>
+        <div class="info-row"><span class="info-key">Performance Fee</span><span class="info-val">Fee on profits above
+            high-water mark (max 30%)</span></div>
+        <div class="info-row"><span class="info-key">Min Deposit</span><span class="info-val">Minimum investment in
+            token's smallest unit</span></div>
+        <div class="info-row"><span class="info-key">Max Investors</span><span class="info-val">Hard cap on concurrent
+            investor count</span></div>
+        <div class="info-row"><span class="info-key">Fund PDA</span><span class="info-val">seeds: ["fund", manager,
+            fund_name]</span></div>
+        <div class="info-row"><span class="info-key">Vault PDA</span><span class="info-val">seeds: ["vault",
+            fund]</span></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+       TAB: DEPOSIT
+  ══════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="panel-deposit">
+      <div class="card">
+        <div class="card-title"><span class="icon">💰</span> Deposit into Fund</div>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1.2rem">
+          Deposits tokens into the fund vault. Shares are minted proportional to your deposit vs. total TVL.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Investor Pubkey</label>
+            <input id="depInvestor" placeholder="Your wallet address" />
+          </div>
+          <div class="form-group">
+            <label>Fund Address (PDA)</label>
+            <input id="depFund" placeholder="Fund PDA address" />
+          </div>
+          <div class="form-group">
+            <label>Investor Token Account</label>
+            <input id="depTokenAcc" placeholder="Your token account for the base mint" />
+          </div>
+          <div class="form-group">
+            <label>Base Mint Address</label>
+            <input id="depMint" placeholder="Token mint address" />
+          </div>
+          <div class="form-group full">
+            <label>Amount (in token base units)</label>
+            <input id="depAmount" type="number" placeholder="e.g. 1000000 for 1 USDC" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="buildDeposit()">Build Transaction</button>
+        </div>
+        <div class="response-box" id="depositRes"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📊</span> Share Price Simulator</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Total Value Locked (TVL)</label>
+            <input id="simTVL" type="number" placeholder="1000000" oninput="calcShares()" />
+          </div>
+          <div class="form-group">
+            <label>Total Shares Outstanding</label>
+            <input id="simShares" type="number" placeholder="1000000" oninput="calcShares()" />
+          </div>
+          <div class="form-group full">
+            <label>My Deposit Amount</label>
+            <input id="simDeposit" type="number" placeholder="100000" oninput="calcShares()" />
+          </div>
+        </div>
+        <div id="simResult"
+          style="margin-top:1rem;padding:1rem;background:var(--surface);border-radius:10px;font-size:0.85rem;display:none">
+          <div class="info-row"><span class="info-key">Shares You'll Get</span><span class="info-val" id="simSharesOut"
+              style="color:var(--green);font-weight:700">—</span></div>
+          <div class="info-row"><span class="info-key">NAV per Share</span><span class="info-val" id="simNAV">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+       TAB: WITHDRAW
+  ══════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="panel-withdraw">
+      <div class="card">
+        <div class="card-title"><span class="icon">📤</span> Withdraw from Fund</div>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1.2rem">
+          Redeems your shares for the proportional token value from the vault.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Investor Pubkey</label>
+            <input id="wdInvestor" placeholder="Your wallet address" />
+          </div>
+          <div class="form-group">
+            <label>Fund Address (PDA)</label>
+            <input id="wdFund" placeholder="Fund PDA address" />
+          </div>
+          <div class="form-group">
+            <label>Investor Token Account</label>
+            <input id="wdTokenAcc" placeholder="Your token account to receive tokens" />
+          </div>
+          <div class="form-group">
+            <label>Base Mint Address</label>
+            <input id="wdMint" placeholder="Token mint address" />
+          </div>
+          <div class="form-group full">
+            <label>Shares to Redeem</label>
+            <input id="wdShares" type="number" placeholder="e.g. 500000" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="buildWithdraw()">Build Transaction</button>
+        </div>
+        <div class="response-box" id="withdrawRes"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🧮</span> Withdrawal Calculator</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Fund TVL</label>
+            <input id="wdCalcTVL" type="number" placeholder="1000000" oninput="calcWithdrawal()" />
+          </div>
+          <div class="form-group">
+            <label>Total Shares Outstanding</label>
+            <input id="wdCalcTotalShares" type="number" placeholder="1000000" oninput="calcWithdrawal()" />
+          </div>
+          <div class="form-group full">
+            <label>Shares to Redeem</label>
+            <input id="wdCalcShares" type="number" placeholder="100000" oninput="calcWithdrawal()" />
+          </div>
+        </div>
+        <div id="wdCalcResult"
+          style="margin-top:1rem;padding:1rem;background:var(--surface);border-radius:10px;font-size:0.85rem;display:none">
+          <div class="info-row"><span class="info-key">Tokens You'll Receive</span><span class="info-val" id="wdCalcOut"
+              style="color:var(--green);font-weight:700">—</span></div>
+          <div class="info-row"><span class="info-key">% of Fund</span><span class="info-val" id="wdCalcPct">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+       TAB: MANAGER
+  ══════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="panel-manager">
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🔄</span> Execute Swap (Jupiter)</div>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1.2rem">
+          Routes a swap through Jupiter V6. Only callable by the fund manager.
+          Get <code style="background:var(--surface);padding:2px 5px;border-radius:4px">swapData</code> from the Jupiter
+          /v6/swap-instructions API.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Manager Pubkey</label>
+            <input id="swapManager" placeholder="Fund manager wallet" />
+          </div>
+          <div class="form-group">
+            <label>Fund Address</label>
+            <input id="swapFund" placeholder="Fund PDA" />
+          </div>
+          <div class="form-group">
+            <label>Source Token Account</label>
+            <input id="swapSrc" placeholder="Token account to swap FROM" />
+          </div>
+          <div class="form-group">
+            <label>Destination Token Account</label>
+            <input id="swapDst" placeholder="Token account to swap TO" />
+          </div>
+          <div class="form-group">
+            <label>Amount In (base units)</label>
+            <input id="swapAmtIn" type="number" placeholder="e.g. 1000000" />
+          </div>
+          <div class="form-group">
+            <label>Minimum Amount Out (base units)</label>
+            <input id="swapMinOut" type="number" placeholder="e.g. 950000" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="buildSwap()">Build Swap TX</button>
+        </div>
+        <div class="response-box" id="swapRes"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">💸</span> Collect Management Fees</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Manager Pubkey</label>
+            <input id="feeManager" placeholder="Fund manager wallet" />
+          </div>
+          <div class="form-group">
+            <label>Fund Address</label>
+            <input id="feeFund" placeholder="Fund PDA" />
+          </div>
+          <div class="form-group">
+            <label>Manager Token Account</label>
+            <input id="feeMgrTokenAcc" placeholder="Manager's token account to receive fees" />
+          </div>
+          <div class="form-group">
+            <label>Base Mint</label>
+            <input id="feeMint" placeholder="Token mint address" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="buildCollectFees()">Build Collect Fees TX</button>
+        </div>
+        <div class="response-box" id="feeRes"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">⏸️</span> Toggle Fund Status</div>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1.2rem">
+          Pause or unpause deposit/withdrawal activity. Only callable by the fund manager.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Manager Pubkey</label>
+            <input id="toggleManager" placeholder="Fund manager wallet" />
+          </div>
+          <div class="form-group">
+            <label>Fund Address</label>
+            <input id="toggleFund" placeholder="Fund PDA" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-danger" onclick="buildToggle()">Build Toggle TX</button>
+        </div>
+        <div class="response-box" id="toggleRes"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+       TAB: WALLET
+  ══════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="panel-wallet">
+      <div class="card">
+        <div class="card-title"><span class="icon">👛</span> Wallet Lookup</div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Wallet / Account Address</label>
+            <input id="walletAddr" placeholder="Enter any Solana public key…" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="lookupBalance()">Check SOL Balance</button>
+          <button class="btn btn-secondary" onclick="lookupTokenAccounts()">Find Token Accounts</button>
+        </div>
+        <div class="response-box" id="walletRes"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🔗</span> API Reference</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-green">GET</span></td>
+              <td><code>/api/health</code></td>
+              <td>Backend health check</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">GET</span></td>
+              <td><code>/api/cluster</code></td>
+              <td>RPC slot + version</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">GET</span></td>
+              <td><code>/api/balance</code></td>
+              <td>SOL balance</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">GET</span></td>
+              <td><code>/api/fund</code></td>
+              <td>Fetch fund account</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">GET</span></td>
+              <td><code>/api/fund/pda</code></td>
+              <td>Derive fund PDA</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">GET</span></td>
+              <td><code>/api/funds</code></td>
+              <td>All funds by manager</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">GET</span></td>
+              <td><code>/api/position</code></td>
+              <td>Investor position</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">GET</span></td>
+              <td><code>/api/position/pda</code></td>
+              <td>Position PDA</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-blue">POST</span></td>
+              <td><code>/api/tx/initialize-fund</code></td>
+              <td>Build init TX</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-blue">POST</span></td>
+              <td><code>/api/tx/deposit</code></td>
+              <td>Build deposit TX</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-blue">POST</span></td>
+              <td><code>/api/tx/withdraw</code></td>
+              <td>Build withdraw TX</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-blue">POST</span></td>
+              <td><code>/api/tx/execute-swap</code></td>
+              <td>Build swap TX</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-blue">POST</span></td>
+              <td><code>/api/tx/collect-fees</code></td>
+              <td>Build fee TX</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-blue">POST</span></td>
+              <td><code>/api/tx/toggle-status</code></td>
+              <td>Build toggle TX</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <footer>
+    Built for <strong>Program</strong>
+    <code
+      style="background:var(--surface);padding:2px 6px;border-radius:4px;font-size:0.7rem">3YsDwRCoX2wFpou2c2dwdfN9xH1SJfBvtfP9onSe3SuT</code>
+    on <a href="https://solana.com" target="_blank">Solana</a> · Backend at <a href="http://localhost:3001"
+      target="_blank">localhost:3001</a>
+  </footer>
+
+  <!-- Solana Web3.js (includes everything we need) -->
+  <script src="https://unpkg.com/@solana/web3.js@1.87.6/lib/index.iife.min.js"></script>
+
+  <script>
+
+    /* ═══════════════════════════════════════════════
+       CONFIG
+    ══════════════════════════════════════════════ */
+    const API = 'http://localhost:3001/api';
+
+    // Network config — user can switch via the dropdown in the nav
+    const NETWORKS = {
+      devnet: 'https://api.devnet.solana.com',
+      testnet: 'https://api.testnet.solana.com',
+      mainnet: 'https://api.mainnet-beta.solana.com',
+    };
+    let CURRENT_NETWORK = 'devnet';
+
+    /* ═══════════════════════════════════════════════
+       PHANTOM WALLET STATE
+    ══════════════════════════════════════════════ */
+    let phantomPublicKey = null;   // Set after wallet connects
+
+    // Returns the Phantom provider (window.solana) or null
+    function getProvider() {
+      if ('solana' in window && window.solana?.isPhantom) return window.solana;
+      return null;
+    }
+
+    // Connect (or switch to) Phantom
+    async function connectPhantom() {
+      const btn = document.getElementById('phantomBtn');
+      const provider = getProvider();
+      if (!provider) {
+        alert('Phantom wallet not found!\n\nInstall it from https://phantom.app and refresh this page.');
+        return;
+      }
+      try {
+        const resp = await provider.connect();
+        phantomPublicKey = resp.publicKey.toString();
+        btn.textContent = '👛 ' + phantomPublicKey.slice(0, 4) + '…' + phantomPublicKey.slice(-4);
+        btn.style.background = 'rgba(0,229,160,0.15)';
+        btn.style.borderColor = 'var(--green)';
+        btn.style.color = 'var(--green)';
+        // Auto-fill investor fields
+        ['depInvestor', 'wdInvestor', 'initManager', 'swapManager', 'feeManager', 'toggleManager', 'posInvestor'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.value) el.value = phantomPublicKey;
+        });
+      } catch (e) {
+        console.error('Phantom connect error', e);
+      }
+    }
+
+    // Listen for account changes
+    window.addEventListener('load', () => {
+      const provider = getProvider();
+      if (provider) {
+        provider.on('accountChanged', (pk) => {
+          if (pk) {
+            phantomPublicKey = pk.toString();
+            const btn = document.getElementById('phantomBtn');
+            btn.textContent = '👛 ' + phantomPublicKey.slice(0, 4) + '…' + phantomPublicKey.slice(-4);
+          }
+        });
+      }
+    });
+
+    /* ═══════════════════════════════════════════════
+       NETWORK SWITCHER
+    ══════════════════════════════════════════════ */
+    function switchNetwork() {
+      const sel = document.getElementById('networkSel');
+      CURRENT_NETWORK = sel.value;
+      // Refresh cluster stats with new network
+      checkCluster();
+    }
+
+    /* ═══════════════════════════════════════════════
+       HELPERS
+    ══════════════════════════════════════════════ */
+    function showRes(id, data, isError = false) {
+      const el = document.getElementById(id);
+      el.classList.add('visible');
+      el.classList.toggle('error', isError);
+      el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    }
+
+    async function apiFetch(path, opts = {}) {
+      const r = await fetch(API + path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+      });
+      return r.json();
+    }
+
+    async function apiPost(path, body) {
+      return apiFetch(path, { method: 'POST', body: JSON.stringify(body) });
+    }
+
+    /* ─────────────────────────────────────────────────────────
+       signAndSend(payload, resultBoxId)
+       ─────────────────────────────────────────────────────────
+       Takes the JSON payload returned by any /api/tx/* backend
+       endpoint, builds a real Solana Transaction, pops Phantom
+       to sign it, and broadcasts it to the selected cluster.
+    ───────────────────────────────────────────────────────── */
+    async function signAndSend(payload, resultBoxId) {
+      // 1. Phantom must be connected
+      const provider = getProvider();
+      if (!provider || !phantomPublicKey) {
+        showRes(resultBoxId, '⚠️  Connect your Phantom wallet first (button top-right)!', true);
+        return;
+      }
+
+      // 2. Build a Connection to the currently-selected network
+      const rpcUrl = NETWORKS[CURRENT_NETWORK];
+      const connection = new solanaWeb3.Connection(rpcUrl, 'confirmed');
+
+      // 3. Build the Transaction using solanaWeb3 (loaded from CDN)
+      const tx = new solanaWeb3.Transaction();
+
+      // Map account names → AccountMeta objects
+      const accs = payload.accounts;
+      const pk = (s) => new solanaWeb3.PublicKey(s);
+
+      // ═══════════════════════════════════════════════════════════════
+      // Encode instruction data using native browser APIs only:
+      //   Uint8Array  — the byte buffer
+      //   DataView    — typed little-endian writes
+      //   TextEncoder — UTF-8 string → bytes
+      // No Buffer / Node.js needed.
+      // ═══════════════════════════════════════════════════════════════
+
+      // Helper: write 8-byte discriminator at offset 0
+      function writeDisc(arr, disc) { disc.forEach((b, i) => arr[i] = b); }
+      // Helper: write u16 little-endian
+      function setU16(arr, off, v) { new DataView(arr.buffer).setUint16(off, v, true); }
+      // Helper: write u32 little-endian
+      function setU32(arr, off, v) { new DataView(arr.buffer).setUint32(off, v, true); }
+      // Helper: write u64 little-endian (accepts number or BigInt)
+      function setU64(arr, off, v) { new DataView(arr.buffer).setBigUint64(off, BigInt(v), true); }
+      // Helper: copy src Uint8Array into dst at offset
+      function copyInto(dst, src, off) { dst.set(src, off); }
+
+      // ── Instruction discriminators (sha256("global:<name>")[0..8]) ──
+      const DISC = {
+        initializeFund: [212, 42, 24, 245, 146, 141, 78, 198],
+        deposit: [242, 35, 198, 137, 82, 225, 242, 182],
+        withdraw: [183, 18, 70, 156, 148, 109, 161, 34],
+        executeSwap: [56, 182, 124, 215, 155, 140, 157, 102],
+        collectManagementFees: [233, 93, 191, 43, 70, 44, 202, 244],
+        toggleFundStatus: [113, 101, 155, 127, 250, 25, 163, 88],
+      };
+
+      let keys = [];
+      let dataBuffer;  // will be Uint8Array
+      const instr = payload.instruction;
+
+      if (instr === 'deposit') {
+        keys = [
+          { pubkey: pk(accs.fund), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.fundVault), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.investorPosition), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.investorTokenAccount), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.investor), isSigner: true, isWritable: true },
+          { pubkey: pk(accs.baseMint), isSigner: false, isWritable: false },
+          { pubkey: pk(accs.systemProgram), isSigner: false, isWritable: false },
+          { pubkey: pk(accs.tokenProgram), isSigner: false, isWritable: false },
+        ];
+        // disc(8) + u64 amount(8) = 16 bytes
+        dataBuffer = new Uint8Array(16);
+        writeDisc(dataBuffer, DISC.deposit);
+        setU64(dataBuffer, 8, payload.args.amount);
+
+      } else if (instr === 'withdraw') {
+        keys = [
+          { pubkey: pk(accs.fund), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.fundVault), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.investorPosition), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.investorTokenAccount), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.investor), isSigner: true, isWritable: true },
+          { pubkey: pk(accs.baseMint), isSigner: false, isWritable: false },
+          { pubkey: pk(accs.tokenProgram), isSigner: false, isWritable: false },
+        ];
+        // disc(8) + u64 shares(8) = 16 bytes
+        dataBuffer = new Uint8Array(16);
+        writeDisc(dataBuffer, DISC.withdraw);
+        setU64(dataBuffer, 8, payload.args.shares);
+
+      } else if (instr === 'initializeFund') {
+        keys = [
+          { pubkey: pk(accs.fund), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.fundVault), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.baseMint), isSigner: false, isWritable: false },
+          { pubkey: pk(accs.manager), isSigner: true, isWritable: true },
+          { pubkey: pk(accs.systemProgram), isSigner: false, isWritable: false },
+          { pubkey: pk(accs.tokenProgram), isSigner: false, isWritable: false },
+          { pubkey: pk(accs.rent), isSigner: false, isWritable: false },
+        ];
+        // Borsh string = u32 len prefix + UTF-8 bytes
+        const nameBytes = new TextEncoder().encode(payload.args.fundName);
+        // disc(8) + str_len(4) + str_bytes + u16 mgmt(2) + u16 perf(2) + u64 minDep(8) + u16 maxInv(2)
+        const totalLen = 8 + 4 + nameBytes.length + 2 + 2 + 8 + 2;
+        dataBuffer = new Uint8Array(totalLen);
+        let off = 0;
+        writeDisc(dataBuffer, DISC.initializeFund); off += 8;
+        setU32(dataBuffer, off, nameBytes.length); off += 4;
+        copyInto(dataBuffer, nameBytes, off); off += nameBytes.length;
+        setU16(dataBuffer, off, payload.args.managementFeeBps); off += 2;
+        setU16(dataBuffer, off, payload.args.performanceFeeBps); off += 2;
+        setU64(dataBuffer, off, payload.args.minDeposit); off += 8;
+        setU16(dataBuffer, off, payload.args.maxInvestors);
+
+      } else if (instr === 'toggleFundStatus') {
+        keys = [
+          { pubkey: pk(accs.fund), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.manager), isSigner: true, isWritable: false },
+        ];
+        // disc(8) only — no args
+        dataBuffer = new Uint8Array(8);
+        writeDisc(dataBuffer, DISC.toggleFundStatus);
+
+      } else if (instr === 'collectManagementFees') {
+        keys = [
+          { pubkey: pk(accs.fund), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.fundVault), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.managerTokenAccount), isSigner: false, isWritable: true },
+          { pubkey: pk(accs.manager), isSigner: true, isWritable: false },
+          { pubkey: pk(accs.baseMint), isSigner: false, isWritable: false },
+          { pubkey: pk(accs.tokenProgram), isSigner: false, isWritable: false },
+        ];
+        // disc(8) only — no args
+        dataBuffer = new Uint8Array(8);
+        writeDisc(dataBuffer, DISC.collectManagementFees);
+
+      } else {
+        showRes(resultBoxId, `⚠️  Unknown instruction: ${instr}`, true);
+        return;
+      }
+
+      const programId = pk(payload.programId);
+      tx.add(new solanaWeb3.TransactionInstruction({ keys, programId, data: dataBuffer }));
+
+      // 4. Get a recent blockhash from the selected cluster
+      showRes(resultBoxId, '⏳ Fetching blockhash from ' + CURRENT_NETWORK + '…');
+      try {
+        const { blockhash } = await connection.getLatestBlockhash('finalized');
+        tx.recentBlockhash = blockhash;
+        tx.feePayer = new solanaWeb3.PublicKey(phantomPublicKey);
+
+        // 5. Ask Phantom to sign
+        showRes(resultBoxId, '🔐 Waiting for Phantom signature…');
+        const signedTx = await provider.signTransaction(tx);
+
+        // 6. Broadcast
+        showRes(resultBoxId, '📡 Broadcasting to ' + CURRENT_NETWORK + '…');
+        const rawTx = signedTx.serialize();
+        const txSig = await connection.sendRawTransaction(rawTx, { skipPreflight: false });
+
+        // 7. Confirm
+        await connection.confirmTransaction(txSig, 'confirmed');
+        const explorerUrl = CURRENT_NETWORK === 'mainnet'
+          ? `https://explorer.solana.com/tx/${txSig}`
+          : `https://explorer.solana.com/tx/${txSig}?cluster=${CURRENT_NETWORK}`;
+        showRes(resultBoxId, `✅ Transaction confirmed!\n\nSignature: ${txSig}\n\nExplorer: ${explorerUrl}\n\nAccounts used:\n${JSON.stringify(payload.accounts, null, 2)}`);
+      } catch (err) {
+        showRes(resultBoxId, `❌ ${err.message || err}`, true);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════
+       TAB SWITCHING
+    ══════════════════════════════════════════════ */
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.getElementById('panel-' + name).classList.add('active');
+    }
+
+    /* ═══════════════════════════════════════════════
+       CLUSTER INFO
+    ══════════════════════════════════════════════ */
+    async function checkCluster() {
+      try {
+        const data = await apiFetch('/cluster');
+        document.getElementById('statSlot').textContent = data.slot?.toLocaleString() ?? '—';
+        document.getElementById('statVersion').textContent = data.version?.['solana-core'] ?? '—';
+        document.getElementById('connDot').classList.remove('red');
+        document.getElementById('connText').textContent = 'Connected · ' + CURRENT_NETWORK;
+      } catch (e) {
+        document.getElementById('connDot').classList.add('red');
+        document.getElementById('connText').textContent = 'Backend offline';
+      }
+    }
+    window.addEventListener('DOMContentLoaded', checkCluster);
+
+    /* ═══════════════════════════════════════════════
+       EXPLORER
+    ══════════════════════════════════════════════ */
+    async function fetchFund() {
+      const addr = document.getElementById('exFundAddr').value.trim();
+      const manager = document.getElementById('exManager').value.trim();
+      const name = document.getElementById('exFundName').value.trim();
+      let params = '';
+      if (addr) params = `?address=${addr}`;
+      else if (manager && name) params = `?manager=${manager}&name=${encodeURIComponent(name)}`;
+      else return showRes('explorerRes', 'Provide fund address OR manager + fund name', true);
+      try {
+        const d = await apiFetch('/fund' + params);
+        showRes('explorerRes', d, !!d.error);
+      } catch (e) { showRes('explorerRes', e.message, true); }
+    }
+
+    async function derivePDA() {
+      const manager = document.getElementById('exManager').value.trim();
+      const name = document.getElementById('exFundName').value.trim();
+      if (!manager || !name) return showRes('explorerRes', 'Manager + Fund Name required', true);
+      try {
+        const d = await apiFetch(`/fund/pda?manager=${manager}&name=${encodeURIComponent(name)}`);
+        showRes('explorerRes', d, !!d.error);
+      } catch (e) { showRes('explorerRes', e.message, true); }
+    }
+
+    async function fetchPosition() {
+      const investor = document.getElementById('posInvestor').value.trim();
+      const fund = document.getElementById('posFund').value.trim();
+      if (!investor || !fund) return showRes('positionRes', 'Both fields required', true);
+      try {
+        const d = await apiFetch(`/position?investor=${investor}&fund=${fund}`);
+        showRes('positionRes', d, !!d.error);
+      } catch (e) { showRes('positionRes', e.message, true); }
+    }
+
+    async function derivePositionPDA() {
+      const investor = document.getElementById('posInvestor').value.trim();
+      const fund = document.getElementById('posFund').value.trim();
+      if (!investor || !fund) return showRes('positionRes', 'Both fields required', true);
+      try {
+        const d = await apiFetch(`/position/pda?investor=${investor}&fund=${fund}`);
+        showRes('positionRes', d, !!d.error);
+      } catch (e) { showRes('positionRes', e.message, true); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       INITIALIZE FUND  — Build → Sign → Send
+    ══════════════════════════════════════════════ */
+    async function buildInitializeFund() {
+      const body = {
+        manager: document.getElementById('initManager').value.trim(),
+        baseMint: document.getElementById('initMint').value.trim(),
+        fundName: document.getElementById('initName').value.trim(),
+        managementFeeBps: Number(document.getElementById('initMgmtFee').value),
+        performanceFeeBps: Number(document.getElementById('initPerfFee').value),
+        minDeposit: Number(document.getElementById('initMinDeposit').value),
+        maxInvestors: Number(document.getElementById('initMaxInvestors').value),
+      };
+      if (!body.manager || !body.baseMint || !body.fundName)
+        return showRes('initRes', 'manager, baseMint and fundName are required', true);
+      try {
+        showRes('initRes', '⏳ Building instruction payload…');
+        const payload = await apiPost('/tx/initialize-fund', body);
+        if (payload.error) return showRes('initRes', payload.error, true);
+        await signAndSend(payload, 'initRes');
+      } catch (e) { showRes('initRes', e.message, true); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       DEPOSIT  — Build → Sign → Send
+    ══════════════════════════════════════════════ */
+    async function buildDeposit() {
+      const body = {
+        investor: document.getElementById('depInvestor').value.trim(),
+        fundAddress: document.getElementById('depFund').value.trim(),
+        investorTokenAccount: document.getElementById('depTokenAcc').value.trim(),
+        baseMint: document.getElementById('depMint').value.trim(),
+        amount: Number(document.getElementById('depAmount').value),
+      };
+      if (!body.investor || !body.fundAddress || !body.investorTokenAccount || !body.baseMint || !body.amount)
+        return showRes('depositRes', 'All fields required', true);
+      try {
+        showRes('depositRes', '⏳ Building instruction payload…');
+        const payload = await apiPost('/tx/deposit', body);
+        if (payload.error) return showRes('depositRes', payload.error, true);
+        await signAndSend(payload, 'depositRes');
+      } catch (e) { showRes('depositRes', e.message, true); }
+    }
+
+    function calcShares() {
+      const tvl = Number(document.getElementById('simTVL').value) || 0;
+      const total = Number(document.getElementById('simShares').value) || 0;
+      const deposit = Number(document.getElementById('simDeposit').value) || 0;
+      const result = document.getElementById('simResult');
+      if (!tvl || !deposit) { result.style.display = 'none'; return; }
+      result.style.display = 'block';
+      const shares = total === 0 ? deposit : Math.floor((deposit * total) / tvl);
+      const nav = tvl > 0 && total > 0 ? (tvl / total).toFixed(6) : '1.000000';
+      document.getElementById('simSharesOut').textContent = shares.toLocaleString();
+      document.getElementById('simNAV').textContent = nav;
+    }
+
+    /* ═══════════════════════════════════════════════
+       WITHDRAW  — Build → Sign → Send
+    ══════════════════════════════════════════════ */
+    async function buildWithdraw() {
+      const body = {
+        investor: document.getElementById('wdInvestor').value.trim(),
+        fundAddress: document.getElementById('wdFund').value.trim(),
+        investorTokenAccount: document.getElementById('wdTokenAcc').value.trim(),
+        baseMint: document.getElementById('wdMint').value.trim(),
+        shares: Number(document.getElementById('wdShares').value),
+      };
+      if (!body.investor || !body.fundAddress || !body.investorTokenAccount || !body.baseMint || !body.shares)
+        return showRes('withdrawRes', 'All fields required', true);
+      try {
+        showRes('withdrawRes', '⏳ Building instruction payload…');
+        const payload = await apiPost('/tx/withdraw', body);
+        if (payload.error) return showRes('withdrawRes', payload.error, true);
+        await signAndSend(payload, 'withdrawRes');
+      } catch (e) { showRes('withdrawRes', e.message, true); }
+    }
+
+    function calcWithdrawal() {
+      const tvl = Number(document.getElementById('wdCalcTVL').value) || 0;
+      const total = Number(document.getElementById('wdCalcTotalShares').value) || 0;
+      const shares = Number(document.getElementById('wdCalcShares').value) || 0;
+      const result = document.getElementById('wdCalcResult');
+      if (!tvl || !total || !shares) { result.style.display = 'none'; return; }
+      result.style.display = 'block';
+      const out = Math.floor((shares * tvl) / total);
+      const pct = ((shares / total) * 100).toFixed(4);
+      document.getElementById('wdCalcOut').textContent = out.toLocaleString();
+      document.getElementById('wdCalcPct').textContent = pct + '%';
+    }
+
+    /* ═══════════════════════════════════════════════
+       SWAP — Build → Sign → Send
+    ══════════════════════════════════════════════ */
+    async function buildSwap() {
+      const body = {
+        manager: document.getElementById('swapManager').value.trim(),
+        fundAddress: document.getElementById('swapFund').value.trim(),
+        sourceTokenAccount: document.getElementById('swapSrc').value.trim(),
+        destinationTokenAccount: document.getElementById('swapDst').value.trim(),
+        amountIn: Number(document.getElementById('swapAmtIn').value),
+        minimumAmountOut: Number(document.getElementById('swapMinOut').value),
+      };
+      try {
+        showRes('swapRes', '⏳ Building instruction payload…');
+        const payload = await apiPost('/tx/execute-swap', body);
+        if (payload.error) return showRes('swapRes', payload.error, true);
+        await signAndSend(payload, 'swapRes');
+      } catch (e) { showRes('swapRes', e.message, true); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       COLLECT FEES — Build → Sign → Send
+    ══════════════════════════════════════════════ */
+    async function buildCollectFees() {
+      const body = {
+        manager: document.getElementById('feeManager').value.trim(),
+        fundAddress: document.getElementById('feeFund').value.trim(),
+        managerTokenAccount: document.getElementById('feeMgrTokenAcc').value.trim(),
+        baseMint: document.getElementById('feeMint').value.trim(),
+      };
+      try {
+        showRes('feeRes', '⏳ Building instruction payload…');
+        const payload = await apiPost('/tx/collect-fees', body);
+        if (payload.error) return showRes('feeRes', payload.error, true);
+        await signAndSend(payload, 'feeRes');
+      } catch (e) { showRes('feeRes', e.message, true); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       TOGGLE STATUS — Build → Sign → Send
+    ══════════════════════════════════════════════ */
+    async function buildToggle() {
+      const body = {
+        manager: document.getElementById('toggleManager').value.trim(),
+        fundAddress: document.getElementById('toggleFund').value.trim(),
+      };
+      try {
+        showRes('toggleRes', '⏳ Building instruction payload…');
+        const payload = await apiPost('/tx/toggle-status', body);
+        if (payload.error) return showRes('toggleRes', payload.error, true);
+        await signAndSend(payload, 'toggleRes');
+      } catch (e) { showRes('toggleRes', e.message, true); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       WALLET LOOKUP
+    ══════════════════════════════════════════════ */
+    async function lookupBalance() {
+      const addr = document.getElementById('walletAddr').value.trim();
+      if (!addr) return showRes('walletRes', 'Address required', true);
+      try {
+        const d = await apiFetch(`/balance?address=${addr}`);
+        if (!d.error) {
+          document.getElementById('statBalance').textContent = d.sol?.toFixed(4) + ' SOL';
+          document.getElementById('statBalanceAddr').textContent = addr.slice(0, 8) + '…' + addr.slice(-4);
+        }
+        showRes('walletRes', d, !!d.error);
+      } catch (e) { showRes('walletRes', e.message, true); }
+    }
+
+    async function lookupTokenAccounts() {
+      const addr = document.getElementById('walletAddr').value.trim();
+      if (!addr) return showRes('walletRes', 'Address required', true);
+      try {
+        const d = await apiFetch(`/token-account?address=${addr}`);
+        showRes('walletRes', d, !!d.error);
+      } catch (e) { showRes('walletRes', e.message, true); }
+    }
+  </script>
+</body>
+
+</html>

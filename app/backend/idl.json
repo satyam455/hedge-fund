@@ -1,0 +1,481 @@
+{
+    "version": "0.1.0",
+    "name": "hedge_fund",
+    "instructions": [
+        {
+            "name": "initializeFund",
+            "accounts": [
+                {
+                    "name": "fund",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "fundVault",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "baseMint",
+                    "isMut": false,
+                    "isSigner": false
+                },
+                {
+                    "name": "manager",
+                    "isMut": true,
+                    "isSigner": true
+                },
+                {
+                    "name": "systemProgram",
+                    "isMut": false,
+                    "isSigner": false
+                },
+                {
+                    "name": "tokenProgram",
+                    "isMut": false,
+                    "isSigner": false
+                },
+                {
+                    "name": "rent",
+                    "isMut": false,
+                    "isSigner": false
+                }
+            ],
+            "args": [
+                {
+                    "name": "fundName",
+                    "type": "string"
+                },
+                {
+                    "name": "managementFeeBps",
+                    "type": "u16"
+                },
+                {
+                    "name": "performanceFeeBps",
+                    "type": "u16"
+                },
+                {
+                    "name": "minDeposit",
+                    "type": "u64"
+                },
+                {
+                    "name": "maxInvestors",
+                    "type": "u16"
+                }
+            ]
+        },
+        {
+            "name": "deposit",
+            "accounts": [
+                {
+                    "name": "fund",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "fundVault",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "investorPosition",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "investorTokenAccount",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "investor",
+                    "isMut": true,
+                    "isSigner": true
+                },
+                {
+                    "name": "baseMint",
+                    "isMut": false,
+                    "isSigner": false
+                },
+                {
+                    "name": "systemProgram",
+                    "isMut": false,
+                    "isSigner": false
+                },
+                {
+                    "name": "tokenProgram",
+                    "isMut": false,
+                    "isSigner": false
+                }
+            ],
+            "args": [
+                {
+                    "name": "amount",
+                    "type": "u64"
+                }
+            ]
+        },
+        {
+            "name": "withdraw",
+            "accounts": [
+                {
+                    "name": "fund",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "fundVault",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "investorPosition",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "investorTokenAccount",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "investor",
+                    "isMut": true,
+                    "isSigner": true
+                },
+                {
+                    "name": "baseMint",
+                    "isMut": false,
+                    "isSigner": false
+                },
+                {
+                    "name": "tokenProgram",
+                    "isMut": false,
+                    "isSigner": false
+                }
+            ],
+            "args": [
+                {
+                    "name": "shares",
+                    "type": "u64"
+                }
+            ]
+        },
+        {
+            "name": "executeSwap",
+            "accounts": [
+                {
+                    "name": "fund",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "fundVault",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "sourceTokenAccount",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "destinationTokenAccount",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "fundManager",
+                    "isMut": true,
+                    "isSigner": true
+                },
+                {
+                    "name": "jupiterProgram",
+                    "isMut": false,
+                    "isSigner": false
+                },
+                {
+                    "name": "tokenProgram",
+                    "isMut": false,
+                    "isSigner": false
+                }
+            ],
+            "args": [
+                {
+                    "name": "amountIn",
+                    "type": "u64"
+                },
+                {
+                    "name": "minimumAmountOut",
+                    "type": "u64"
+                },
+                {
+                    "name": "swapData",
+                    "type": "bytes"
+                }
+            ]
+        },
+        {
+            "name": "updateFundMetrics",
+            "accounts": [
+                {
+                    "name": "fund",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "fundVault",
+                    "isMut": false,
+                    "isSigner": false
+                },
+                {
+                    "name": "manager",
+                    "isMut": false,
+                    "isSigner": true
+                }
+            ],
+            "args": []
+        },
+        {
+            "name": "collectManagementFees",
+            "accounts": [
+                {
+                    "name": "fund",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "fundVault",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "managerTokenAccount",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "manager",
+                    "isMut": false,
+                    "isSigner": true
+                },
+                {
+                    "name": "baseMint",
+                    "isMut": false,
+                    "isSigner": false
+                },
+                {
+                    "name": "tokenProgram",
+                    "isMut": false,
+                    "isSigner": false
+                }
+            ],
+            "args": []
+        },
+        {
+            "name": "closeInvestorPosition",
+            "accounts": [
+                {
+                    "name": "fund",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "investorPosition",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "manager",
+                    "isMut": true,
+                    "isSigner": true
+                }
+            ],
+            "args": []
+        },
+        {
+            "name": "toggleFundStatus",
+            "accounts": [
+                {
+                    "name": "fund",
+                    "isMut": true,
+                    "isSigner": false
+                },
+                {
+                    "name": "manager",
+                    "isMut": false,
+                    "isSigner": true
+                }
+            ],
+            "args": []
+        }
+    ],
+    "accounts": [
+        {
+            "name": "Fund",
+            "type": {
+                "kind": "struct",
+                "fields": [
+                    {
+                        "name": "manager",
+                        "type": "publicKey"
+                    },
+                    {
+                        "name": "name",
+                        "type": "string"
+                    },
+                    {
+                        "name": "managementFeeBps",
+                        "type": "u16"
+                    },
+                    {
+                        "name": "performanceFeeBps",
+                        "type": "u16"
+                    },
+                    {
+                        "name": "minDeposit",
+                        "type": "u64"
+                    },
+                    {
+                        "name": "maxInvestors",
+                        "type": "u16"
+                    },
+                    {
+                        "name": "currentInvestors",
+                        "type": "u16"
+                    },
+                    {
+                        "name": "totalValueLocked",
+                        "type": "u64"
+                    },
+                    {
+                        "name": "totalShares",
+                        "type": "u64"
+                    },
+                    {
+                        "name": "createdAt",
+                        "type": "i64"
+                    },
+                    {
+                        "name": "lastFeeCollection",
+                        "type": "i64"
+                    },
+                    {
+                        "name": "isActive",
+                        "type": "bool"
+                    },
+                    {
+                        "name": "highWaterMark",
+                        "type": "u64"
+                    },
+                    {
+                        "name": "vaultBump",
+                        "type": "u8"
+                    },
+                    {
+                        "name": "bump",
+                        "type": "u8"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "InvestorPosition",
+            "type": {
+                "kind": "struct",
+                "fields": [
+                    {
+                        "name": "investor",
+                        "type": "publicKey"
+                    },
+                    {
+                        "name": "fund",
+                        "type": "publicKey"
+                    },
+                    {
+                        "name": "shares",
+                        "type": "u64"
+                    },
+                    {
+                        "name": "initialDeposit",
+                        "type": "u64"
+                    },
+                    {
+                        "name": "depositedAt",
+                        "type": "i64"
+                    },
+                    {
+                        "name": "lastWithdrawal",
+                        "type": "i64"
+                    },
+                    {
+                        "name": "bump",
+                        "type": "u8"
+                    }
+                ]
+            }
+        }
+    ],
+    "errors": [
+        {
+            "code": 6000,
+            "name": "FundNameTooLong",
+            "msg": "Fund name must be 50 characters or fewer"
+        },
+        {
+            "code": 6001,
+            "name": "ManagementFeeTooHigh",
+            "msg": "Management fee cannot exceed 10%"
+        },
+        {
+            "code": 6002,
+            "name": "PerformanceFeeTooHigh",
+            "msg": "Performance fee cannot exceed 30%"
+        },
+        {
+            "code": 6003,
+            "name": "FundPaused",
+            "msg": "Fund is currently paused"
+        },
+        {
+            "code": 6004,
+            "name": "MaxInvestorsReached",
+            "msg": "Maximum number of investors reached"
+        },
+        {
+            "code": 6005,
+            "name": "DepositBelowMinimum",
+            "msg": "Deposit amount is below the minimum"
+        },
+        {
+            "code": 6006,
+            "name": "InsufficientShares",
+            "msg": "Insufficient shares for withdrawal"
+        },
+        {
+            "code": 6007,
+            "name": "InsufficientLiquidity",
+            "msg": "Insufficient liquidity in vault"
+        },
+        {
+            "code": 6008,
+            "name": "UnauthorizedManager",
+            "msg": "Unauthorized: only the fund manager can perform this action"
+        },
+        {
+            "code": 6009,
+            "name": "InvalidTokenAccount",
+            "msg": "Invalid token account"
+        },
+        {
+            "code": 6010,
+            "name": "InvalidJupiterProgram",
+            "msg": "Invalid Jupiter program"
+        },
+        {
+            "code": 6011,
+            "name": "MathOverflow",
+            "msg": "Math overflow"
+        }
+    ]
+}

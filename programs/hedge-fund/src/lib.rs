@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-declare_id!("EVt7fqfahkpCDPVjgHK3A3AGJn61ghLNdZ36VCTwwSe5");
+declare_id!("3YsDwRCoX2wFpou2c2dwdfN9xH1SJfBvtfP9onSe3SuT");
 
 pub mod error;
 pub mod instructions;

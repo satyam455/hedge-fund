@@ -58,16 +58,22 @@ pub fn handler(ctx: Context<Withdraw>, shares: u64) -> Result<()> {
         HedgeFundError::InsufficientLiquidity
     );
 
-    let fund_key = fund.key();
-    let vault_bump = fund.vault_bump;
-    let seeds = &[b"vault" as &[u8], fund_key.as_ref(), &[vault_bump]];
+    let fund_manager = fund.manager;
+    let fund_name_bytes = fund.name.as_bytes().to_vec();
+    let fund_bump = fund.bump;
+    let seeds = &[
+        b"fund" as &[u8],
+        fund_manager.as_ref(),
+        fund_name_bytes.as_ref(),
+        &[fund_bump],
+    ];
     let signer = &[&seeds[..]];
 
     let cpi_accounts = token_interface::TransferChecked {
         from: ctx.accounts.fund_vault.to_account_info(),
         mint: ctx.accounts.base_mint.to_account_info(),
         to: ctx.accounts.investor_token_account.to_account_info(),
-        authority: ctx.accounts.fund_vault.to_account_info(),
+        authority: fund.to_account_info(),
     };
     let cpi_program = ctx.accounts.token_program.to_account_info();
     let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
